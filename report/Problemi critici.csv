@@ -1,0 +1,9 @@
+Ragione,Sorgente,Convalida,Pagine
+Pagina alternativa con tag canonical appropriato,Sito web,Non iniziata,6
+"Esclusa in base al tag ""noindex""",Sito web,Non iniziata,1
+Pagina duplicata senza URL canonico selezionato dall'utente,Sito web,Non iniziata,1
+Bloccata da robots.txt,Sito web,Non iniziata,1
+"Pagina scansionata, ma attualmente non indicizzata",Sistemi di Google,Non iniziata,30
+"Pagina duplicata, Google ha scelto una pagina canonica diversa da quella specificata dall'utente",Sistemi di Google,Non iniziata,1
+Pagina con reindirizzamento,Sito web,Iniziata,35
+Non trovata (404),Sito web,Iniziata,29

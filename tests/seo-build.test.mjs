@@ -79,6 +79,7 @@ test('i vecchi indirizzi Shopify rimandano alle pagine equivalenti', async () =>
     ['pages/galleria', 'torte/'],
     ['pages/chi-siamo', 'chi-siamo/'],
     ['collections/torte-moderne', 'torte/'],
+    ['collections/crostate-e-cream-tart', 'torte/'],
     ['collections/torte', 'torte/'],
     ['collections/all/torta', 'torte/'],
     ['collections/all', 'prodotti/'],
