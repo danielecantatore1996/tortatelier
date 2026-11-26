@@ -10,10 +10,8 @@ const cakes = products.filter((product) => product.category === 'torte');
 export default function Torte() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedCategory = searchParams.get('categoria');
-  const active = cakeCategories.some(({ id }) => id === requestedCategory) || requestedCategory === 'classiche'
-    ? requestedCategory
-    : 'tutte';
-  const filters = [{ id: 'tutte', label: 'Tutte' }, ...cakeCategories, { id: 'classiche', label: 'Torte classiche' }];
+  const active = cakeCategories.some(({ id }) => id === requestedCategory) ? requestedCategory : 'tutte';
+  const filters = [{ id: 'tutte', label: 'Tutte' }, ...cakeCategories];
   const visibleCakes = active === 'tutte'
     ? cakes
     : cakes.filter((cake) => getCakeSubcategories(cake.id).includes(active));
