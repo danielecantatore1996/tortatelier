@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { MapPin, Phone, Mail, Clock, Instagram, Truck } from "lucide-react";
 import PageHero from "../components/PageHero";
 import WhatsAppButton from "../components/WhatsAppButton";
 import { siteInfo, mapsUrl } from "../data/siteInfo";
+import { useLanguage } from "../data/i18n";
 
 const initial = {
   nome: "",
@@ -13,24 +14,29 @@ const initial = {
   privacy: false,
 };
 
-function validate(v) {
+function validate(v, t) {
   const e = {};
-  if (v.nome.trim().length < 2) e.nome = "Inserisci il tuo nome.";
+  if (v.nome.trim().length < 2) e.nome = t("Inserisci il tuo nome.", "Please enter your name.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email.trim()))
-    e.email = "Inserisci un indirizzo email valido.";
+    e.email = t("Inserisci un indirizzo email valido.", "Please enter a valid email address.");
   if (v.telefono && !/^[+\d][\d\s().-]{5,}$/.test(v.telefono.trim()))
-    e.telefono = "Inserisci un numero di telefono valido.";
+    e.telefono = t("Inserisci un numero di telefono valido.", "Please enter a valid phone number.");
   if (v.messaggio.trim().length < 10)
-    e.messaggio = "Scrivi un messaggio di almeno 10 caratteri.";
+    e.messaggio = t("Scrivi un messaggio di almeno 10 caratteri.", "Please enter a message of at least 10 characters.");
   if (!v.privacy)
-    e.privacy = "Devi accettare l\u2019informativa sulla privacy.";
+    e.privacy = t("Devi accettare l\u2019informativa sulla privacy.", "You must accept the privacy policy.");
   return e;
 }
 
 export default function Contatti() {
+  const { en, language, path, t } = useLanguage();
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ type: "idle", text: "" });
+  useEffect(() => {
+    setErrors({});
+    setStatus({ type: "idle", text: "" });
+  }, [language]);
 
   const onChange = (ev) => {
     const { name, value, type, checked } = ev.target;
@@ -39,33 +45,33 @@ export default function Contatti() {
 
   const onSubmit = (ev) => {
     ev.preventDefault();
-    const found = validate(values);
+    const found = validate(values, t);
     setErrors(found);
     if (Object.keys(found).length) {
-      setStatus({ type: "error", text: "Controlla i campi evidenziati." });
+      setStatus({ type: "error", text: t("Controlla i campi evidenziati.", "Please check the highlighted fields.") });
       document.querySelector('[aria-invalid="true"]')?.focus();
       return;
     }
     if (!siteInfo.email) {
       setStatus({
         type: "error",
-        text: "L'indirizzo email della pasticceria non è ancora configurato.",
+        text: t("L'indirizzo email della pasticceria non è ancora configurato.", "The pastry shop’s email address has not yet been configured."),
       });
       return;
     }
     const body = [
-      `Nome: ${values.nome.trim()}`,
+      `${t('Nome', 'Name')}: ${values.nome.trim()}`,
       `Email: ${values.email.trim()}`,
       ...(values.telefono.trim()
-        ? [`Telefono: ${values.telefono.trim()}`]
+        ? [`${t('Telefono', 'Phone')}: ${values.telefono.trim()}`]
         : []),
       "",
       values.messaggio.trim(),
     ].join("\r\n");
-    const subject = encodeURIComponent("Richiesta di informazioni");
+    const subject = encodeURIComponent(t("Richiesta di informazioni", "Information request"));
     setStatus({
       type: "info",
-      text: `Completa l'invio nel tuo programma email. Se non si apre, scrivici direttamente a ${siteInfo.email}.`,
+      text: `${t("Completa l'invio nel tuo programma email. Se non si apre, scrivici direttamente a", 'Send the email from your email application. If it does not open, write to us directly at')} ${siteInfo.email}.`,
     });
     window.location.href = `mailto:${siteInfo.email}?subject=${subject}&body=${encodeURIComponent(body)}`;
   };
@@ -88,10 +94,19 @@ export default function Contatti() {
   return (
     <>
       <PageHero
-        eyebrow="Contatti"
-        title="Vieni a trovarci"
+        eyebrow={t('Contatti', 'Contact')}
+        title={t('Vieni a trovarci', 'Come and visit us')}
         text={
-          <>
+          language === 'fr' ? <>
+            Pour toute information, commande ou demande de devis pour un gâteau personnalisé, contactez-nous <strong><a href={`mailto:${siteInfo.email}`}>par e-mail</a></strong>, <strong>via le formulaire ci-dessous</strong> ou par <strong>message sur notre page <a href={siteInfo.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></strong>.
+          </> : language === 'es' ? <>
+            Para información, pedidos o presupuestos de tartas personalizadas, contáctanos <strong><a href={`mailto:${siteInfo.email}`}>por correo electrónico</a></strong>, <strong>mediante el formulario siguiente</strong> o con un <strong>mensaje en nuestra página de <a href={siteInfo.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></strong>.
+          </> : en ? <>
+            For information, orders or quotes for custom cakes, contact us{" "}
+            <strong>{siteInfo.email ? <a href={`mailto:${siteInfo.email}`}>by email</a> : "by email"}</strong>,{" "}
+            <strong>using the form below</strong> or by{" "}
+            <strong>sending a message to our <a href={siteInfo.instagram} target="_blank" rel="noopener noreferrer">Instagram</a> page</strong>.
+          </> : <>
             Per informazioni, ordini o preventivi su torte personalizzate puoi
             contattarci <strong>{siteInfo.email ? <a href={`mailto:${siteInfo.email}`}>via email</a> : "via email"}</strong>,{" "}
             <strong>tramite il modulo qui sotto</strong> o con un{" "}
@@ -116,13 +131,13 @@ export default function Contatti() {
               <li>
                 <MapPin aria-hidden="true" />
                 <div>
-                  <h3>Indirizzo</h3>
+                  <h3>{t('Indirizzo', 'Address')}</h3>
                   <p>
                     <a
                       href={mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`${siteInfo.address.street}, ${siteInfo.address.city} su Google Maps (si apre in una nuova scheda)`}
+                      aria-label={`${siteInfo.address.street}, ${siteInfo.address.city} ${t('su Google Maps (si apre in una nuova scheda)', 'on Google Maps (opens in a new tab)')}`}
                     >
                       {siteInfo.address.street}
                       <br />
@@ -134,7 +149,7 @@ export default function Contatti() {
               <li>
                 <Phone aria-hidden="true" />
                 <div>
-                  <h3>Telefono</h3>
+                  <h3>{t('Telefono', 'Phone')}</h3>
                   <p>
                     <a href={`tel:${siteInfo.phoneLink}`}>{siteInfo.phone}</a>
                   </p>
@@ -148,7 +163,7 @@ export default function Contatti() {
                     {siteInfo.email ? (
                       <a href={`mailto:${siteInfo.email}`}>{siteInfo.email}</a>
                     ) : (
-                      "Email da inserire"
+                      t("Email da inserire", "Email address not yet provided")
                     )}
                   </p>
                 </div>
@@ -156,12 +171,12 @@ export default function Contatti() {
               <li>
                 <Clock aria-hidden="true" />
                 <div>
-                  <h3>Orari di apertura</h3>
+                  <h3>{t('Orari di apertura', 'Opening hours')}</h3>
                   <dl className="hours">
                     {siteInfo.hours.map((h) => (
                       <div key={h.day}>
-                        <dt>{h.day}</dt>
-                        <dd>{h.time}</dd>
+                        <dt>{t(h.day, h.dayEn)}</dt>
+                        <dd>{h.time === 'Chiuso' ? t('Chiuso', 'Closed') : h.time}</dd>
                       </div>
                     ))}
                   </dl>
@@ -176,31 +191,31 @@ export default function Contatti() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Instagram size={18} aria-hidden="true" /> Seguici su Instagram
+                <Instagram size={18} aria-hidden="true" /> {t('Seguici su Instagram', 'Follow us on Instagram')}
               </a>
             </div>
             <section className="delivery-info" aria-labelledby="delivery-info-title">
               <h2 id="delivery-info-title">
-                <Truck size={22} aria-hidden="true" /> Informazioni sulle consegne
+                <Truck size={22} aria-hidden="true" /> {t('Informazioni sulle consegne', 'Delivery information')}
               </h2>
               <dl className="delivery-info__list">
                 <div>
-                  <dt>Consegna a domicilio</dt>
+                  <dt>{t('Consegna a domicilio', 'Home delivery')}</dt>
                   <dd>{siteInfo.delivery.home}</dd>
                 </div>
                 <div>
-                  <dt>Consegna fuori Milano</dt>
-                  <dd>{siteInfo.delivery.outsideMilan}</dd>
+                  <dt>{t('Consegna fuori Milano', 'Delivery outside Milan')}</dt>
+                  <dd>{siteInfo.delivery.outsideMilan === 'Prezzo su richiesta' ? t(siteInfo.delivery.outsideMilan, 'Price on request') : siteInfo.delivery.outsideMilan}</dd>
                 </div>
               </dl>
             </section>
           </div>
 
           <form className="form" onSubmit={onSubmit} noValidate>
-            <h2>Richiedi informazioni</h2>
-            <p>Compila il modulo e inviaci uan richiesta via email</p>
+            <h2>{t('Richiedi informazioni', 'Request information')}</h2>
+            <p>{t('Compila il modulo e inviaci uan richiesta via email', 'Fill in the form to send us an enquiry by email.')}</p>
             <div className="field">
-              <label htmlFor="nome">Nome e cognome *</label>
+              <label htmlFor="nome">{t('Nome e cognome *', 'Full name *')}</label>
               <input type="text" autoComplete="name" {...field("nome")} />
               {err("nome")}
             </div>
@@ -210,12 +225,12 @@ export default function Contatti() {
               {err("email")}
             </div>
             <div className="field">
-              <label htmlFor="telefono">Telefono (facoltativo)</label>
+              <label htmlFor="telefono">{t('Telefono (facoltativo)', 'Phone (optional)')}</label>
               <input type="tel" autoComplete="tel" {...field("telefono")} />
               {err("telefono")}
             </div>
             <div className="field">
-              <label htmlFor="messaggio">Messaggio *</label>
+              <label htmlFor="messaggio">{t('Messaggio *', 'Message *')}</label>
               <textarea rows="5" {...field("messaggio")} />
               {err("messaggio")}
             </div>
@@ -230,13 +245,12 @@ export default function Contatti() {
                 aria-describedby={errors.privacy ? "privacy-err" : undefined}
               />
               <label htmlFor="privacy">
-                Ho letto la <Link to="/privacy/">Privacy Policy</Link> e
-                acconsento al trattamento dei dati. *
+                {language === 'fr' ? <>J’ai lu la <Link to={path('/privacy/')}>politique de confidentialité</Link> et j’accepte le traitement de mes données. *</> : language === 'es' ? <>He leído la <Link to={path('/privacy/')}>política de privacidad</Link> y consiento el tratamiento de mis datos. *</> : en ? <>I have read the <Link to={path('/privacy/')}>Privacy Policy</Link> and consent to the processing of my data. *</> : <>Ho letto la <Link to="/privacy/">Privacy Policy</Link> e acconsento al trattamento dei dati. *</>}
               </label>
             </div>
             {err("privacy")}
             <button type="submit" className="btn btn--dark">
-              Apri email
+              {t('Apri email', 'Open email')}
             </button>
             <p
               className={`form__status form__status--${status.type}`}
@@ -249,9 +263,9 @@ export default function Contatti() {
         </div>
       </section>
 
-      <section className="map" aria-label="Mappa">
+      <section className="map" aria-label={t('Mappa', 'Map')}>
         <iframe
-          title="Mappa Google Maps della pasticceria"
+          title={t('Mappa Google Maps della pasticceria', 'Google Maps location of the pastry shop')}
           src={`https://www.google.com/maps?q=${encodeURIComponent(siteInfo.mapsQuery)}&output=embed`}
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"

@@ -14,11 +14,19 @@ import Contatti from './pages/Contatti';
 import Privacy from './pages/Privacy';
 import CookiePolicy from './pages/CookiePolicy';
 import NotFound from './pages/NotFound';
+import { extraPaths, useLanguage } from './data/i18n';
+
+const pageComponents = {
+  '/': Home, '/chi-siamo/': ChiSiamo, '/prodotti/': Prodotti, '/torte/': Torte,
+  '/catering/': Catering, '/natale/': Natale, '/contatti/': Contatti,
+  '/privacy/': Privacy, '/cookie-policy/': CookiePolicy,
+};
 
 export default function App() {
+  const { t } = useLanguage();
   return (
     <>
-      <a href="#contenuto" className="skip-link" onClick={(e) => { e.preventDefault(); document.getElementById('contenuto')?.focus(); }}>Vai al contenuto</a>
+      <a href="#contenuto" className="skip-link" onClick={(e) => { e.preventDefault(); document.getElementById('contenuto')?.focus(); }}>{t('Vai al contenuto', 'Skip to content')}</a>
       <Seo />
       <Header />
       <main id="contenuto" tabIndex={-1}>
@@ -33,6 +41,19 @@ export default function App() {
           <Route path="/contatti" element={<Contatti />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/cookie-policy" element={<CookiePolicy />} />
+          <Route path="/en" element={<Home />} />
+          <Route path="/en/about" element={<ChiSiamo />} />
+          <Route path="/en/products" element={<Prodotti />} />
+          <Route path="/en/cakes" element={<Torte />} />
+          <Route path="/en/catering" element={<Catering />} />
+          <Route path="/en/christmas" element={<Natale />} />
+          <Route path="/en/contact" element={<Contatti />} />
+          <Route path="/en/privacy" element={<Privacy />} />
+          <Route path="/en/cookie-policy" element={<CookiePolicy />} />
+          {Object.values(extraPaths).flatMap((paths) => Object.entries(paths).map(([italian, localized]) => {
+            const Component = pageComponents[italian];
+            return <Route key={localized} path={localized} element={<Component />} />;
+          }))}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

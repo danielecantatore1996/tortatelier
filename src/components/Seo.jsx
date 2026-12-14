@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { getPageMetadata } from '../data/siteInfo';
+import { getLanguage } from '../data/i18n';
 
 export default function Seo() {
   const { pathname } = useLocation();
   useEffect(() => {
+    document.documentElement.lang = getLanguage(pathname);
     const data = getPageMetadata(pathname);
     if (!data) return;
     document.title = data.title;
@@ -22,6 +24,16 @@ export default function Seo() {
       document.head.appendChild(canonical);
     }
     canonical.href = data.url;
+    for (const [language, href] of Object.entries(data.alternates)) {
+      let tag = document.querySelector(`link[rel="alternate"][hreflang="${language}"]`);
+      if (!tag) {
+        tag = document.createElement('link');
+        tag.rel = 'alternate';
+        tag.hreflang = language;
+        document.head.appendChild(tag);
+      }
+      tag.href = href;
+    }
     for (const [property, content] of Object.entries(data.openGraph)) {
       let tag = document.querySelector(`meta[property="${property}"]`);
       if (!tag) {

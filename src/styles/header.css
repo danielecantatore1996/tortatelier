@@ -25,14 +25,22 @@
 .nav__link--christmas, .nav__link--christmas.is-active { color: #8e252b; font-weight: 700; }
 .nav__link--christmas::after { background: #8e252b; }
 .nav__christmas-icon { color: #28523b; vertical-align: -0.18em; margin-right: 0.35rem; }
+.language-switch { display: flex; align-items: center; gap: 0.35rem; margin-left: 1rem; font-size: 0.8rem; white-space: nowrap; }
+.language-switch a { text-decoration: none; }
+.language-switch a[aria-current] { color: #8e252b; font-weight: 700; }
 
 .header__toggle { display: none; width: 44px; height: 44px; padding: 0; background: var(--choc); border: 0; border-radius: 50%; color: var(--ivory); cursor: pointer; }
 
-@media (max-width: 1020px) {
+@media (max-width: 1400px) {
+  .header__toggle { margin-left: auto; }
   .header__toggle { display: grid; place-items: center; }
   .nav {
     position: fixed; inset: var(--header-h) 0 0 0; overflow-y: auto; background: var(--ivory); padding: 2rem 1.5rem;
     transform: translateX(100%); visibility: hidden; transition: transform 0.4s var(--ease), visibility 0.4s;
+  }
+  @media (max-width: 420px) {
+    .header .logo__wordmark { display: none; }
+    .header__toggle { flex: none; }
   }
   .header--open .nav { transform: none; visibility: visible; }
   .nav ul { flex-direction: column; gap: 0.4rem; }

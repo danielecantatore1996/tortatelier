@@ -68,10 +68,12 @@ try {
     const canonical = metadata.url;
     urls.push(canonical);
     const openGraphTags = Object.entries(metadata.openGraph).map(([property, content]) => `  <meta property="${property}" content="${escapeHtml(content)}" />`).join('\n');
+    const alternateTags = Object.entries(metadata.alternates).map(([language, url]) => `  <link rel="alternate" hreflang="${language}" href="${escapeHtml(url)}" />`).join('\n');
     const html = template
+      .replace('<html lang="it">', `<html lang="${metadata.language}">`)
       .replace(titlePattern, `<title>${escapeHtml(metadata.title)}</title>`)
       .replace(descriptionPattern, `<meta name="description" content="${escapeHtml(metadata.description)}" />`)
-      .replace('</head>', `  <link rel="canonical" href="${escapeHtml(canonical)}" />\n${openGraphTags}\n  <script type="application/ld+json">${structuredData}</script>\n  </head>`)
+      .replace('</head>', `  <link rel="canonical" href="${escapeHtml(canonical)}" />\n${alternateTags}\n${openGraphTags}\n  <script type="application/ld+json">${structuredData}</script>\n  </head>`)
       .replace('<div id="root"></div>', `<div id="root">${render(pagePath)}</div>`);
     const directory = join('dist', path === '/' ? '' : path.slice(1));
     await mkdir(directory, { recursive: true });
